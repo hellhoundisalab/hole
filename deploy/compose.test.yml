@@ -1,0 +1,41 @@
+# Try hole with logins, MCP and everything else on one machine, no identity provider needed:
+#
+#   docker compose -f deploy/compose.test.yml up --build
+#
+# then open http://localhost:8099 and log in with any name (mock login page; put
+# {"preferred_username": "alice"} in its claims box to get a readable name).
+#
+# hole shares the mock provider's network namespace, so http://localhost:8098 means the same
+# thing to the browser and to hole (OIDC needs one issuer URL for both). Data is thrown away
+# with `docker compose -f deploy/compose.test.yml down -v`.
+name: hole-test
+services:
+  oidc:
+    image: ghcr.io/navikt/mock-oauth2-server:2.1.10
+    environment:
+      SERVER_PORT: "8098"
+    ports:
+      - "127.0.0.1:8098:8098"   # mock login
+      - "127.0.0.1:8099:8099"   # hole (published here because hole uses this network namespace)
+
+  hole:
+    build: ..
+    image: hole:test
+    network_mode: service:oidc
+    depends_on:
+      - oidc
+    environment:
+      HOLE_BIND: 0.0.0.0:8099
+      HOLE_STORAGE: /data
+      HOLE_OIDC_ISSUER: http://localhost:8098/default
+      HOLE_OIDC_CLIENT_ID: hole
+      HOLE_OIDC_CLIENT_SECRET: test
+      HOLE_MCP: "true"
+      HOLE_LOG: hole=debug
+    volumes:
+      - test-data:/data
+      - test-config:/config
+
+volumes:
+  test-data:
+  test-config:

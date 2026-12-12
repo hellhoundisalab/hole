@@ -1,0 +1,29 @@
+# Example: hole behind a reverse proxy, with OIDC login.
+# Replace the host names; put the client secret into .env next to this file.
+services:
+  hole:
+    build: ..
+    image: hole:latest
+    container_name: hole
+    restart: unless-stopped
+    environment:
+      HOLE_STORAGE: /data
+      HOLE_PUBLIC_URL: https://hole.example.com
+      HOLE_OIDC_ISSUER: https://auth.example.com
+      HOLE_OIDC_CLIENT_ID: hole
+      HOLE_OIDC_CLIENT_SECRET: ${HOLE_OIDC_CLIENT_SECRET}
+      # HOLE_MAX_SIZE: 1G
+      # HOLE_ANON_QUOTA: 10G   # shared by everyone without login
+      # HOLE_USER_QUOTA: 10G   # per account
+      # HOLE_MCP: "true"
+      # HOLE_TTLS: 1m,2m,5m
+      # HOLE_GRACE: 15s          # black hole wait before purge, max 60s
+    ports:
+      - "8080:8080"
+    volumes:
+      - hole-data:/data
+      - hole-config:/config
+
+volumes:
+  hole-data:
+  hole-config:
