@@ -240,4 +240,4 @@ HOLE_STORAGE=./tmp-data HOLE_OIDC_ISSUER=http://127.0.0.1:8098/default HOLE_OIDC
 
 Hole is distributed under the [MIT License](LICENSE).
 
-*I built Hole for my homelab. I wanted downloads to be faster on my LAN and to depend a little less on the internet. It’s vibe-coded, but I make the decisions, check the results myself, and use it at home.*
+*I built Hole for my homelab. I wanted local sharing between devices with different OS to be a bit easier, some kind of a short-lived multi-device clipboard. It’s vibe-coded, but I make the decisions, check the results myself, and use it at home.*
